@@ -1,0 +1,28 @@
+
+# .NET
+**/bin/
+**/obj/
+**/out/
+**/TestResults/
+.vs/
+*.user
+*.suo
+
+# React / Node
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/appsettings.Development.json
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
