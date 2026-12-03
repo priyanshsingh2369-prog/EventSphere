@@ -2,13 +2,12 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://localhost:5289",
+    baseURL: "https://eventsphere-api-priyansh-dne5h5asexdqgjcd.indiasouthcentral-01.azurewebsites.net",
     headers: {
         "Content-Type": "application/json"
     }
 });
 
-// Automatically attach the logged-in user's JWT.
 api.interceptors.request.use(
     (config) => {
         const token = sessionStorage.getItem("token");
