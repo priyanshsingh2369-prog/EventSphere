@@ -98,11 +98,9 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // 7. HTTP pipeline
-if (app.Environment.IsDevelopment())
-{
+
     app.UseSwagger();
     app.UseSwaggerUI();
-}
 
 app.UseHttpsRedirection();
 app.UseCors("ReactFrontend");
