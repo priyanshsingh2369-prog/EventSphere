@@ -60,9 +60,12 @@ public class AuthController : ControllerBase
             return Ok(new { message = "Email verified successfully. You can now log in." });
         }
         catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+{
+    return StatusCode(503, new
+    {
+        message = "Unable to send verification email. Please try again later."
+    });
+}
     }
 
     [HttpPost("resend-code")]
@@ -82,7 +85,72 @@ public class AuthController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+	[HttpPost("forgot-password")]
+public async Task<IActionResult> ForgotPassword(
+    ForgotPasswordRequest request)
+{
+    try
+    {
+        await _authService.RequestPasswordResetAsync(request.Email);
 
+        return Ok(new
+        {
+            message = "If an eligible account exists for this email, a password reset code will be sent."
+        });
+    }
+    catch (InvalidOperationException)
+    {
+        return StatusCode(503, new
+        {
+            message = "Unable to send the reset email right now. Please try again later."
+        });
+    }
+}
+
+[HttpPost("verify-reset-code")]
+public async Task<IActionResult> VerifyPasswordResetCode(
+    VerifyPasswordResetCodeRequest request)
+{
+    try
+    {
+        string? resetToken =
+            await _authService.VerifyPasswordResetCodeAsync(request);
+
+        if (resetToken == null)
+            return BadRequest(new
+            {
+                message = "Invalid reset request or verification code."
+            });
+
+        return Ok(new
+        {
+            message = "Code verified. You can now reset your password.",
+            resetToken
+        });
+    }
+    catch (InvalidOperationException ex)
+    {
+        return BadRequest(new { message = ex.Message });
+    }
+}
+
+[HttpPost("reset-password")]
+public async Task<IActionResult> ResetPassword(
+    ResetPasswordRequest request)
+{
+    bool reset = await _authService.ResetPasswordAsync(request);
+
+    if (!reset)
+        return BadRequest(new
+        {
+            message = "Invalid or expired password reset session. Start again."
+        });
+
+    return Ok(new
+    {
+        message = "Password changed successfully. Please log in with your new password."
+    });
+}
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {

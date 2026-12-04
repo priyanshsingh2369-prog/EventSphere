@@ -16,6 +16,8 @@ public class AuthService
     private readonly ApplicationDbContext _context;
     private readonly JwtService _jwtService;
     private readonly IEmailService _emailService;
+private static readonly TimeSpan PasswordResetTokenLifetime =
+    TimeSpan.FromMinutes(10);
 
     public AuthService(ApplicationDbContext context, JwtService jwtService, IEmailService emailService)
     {
@@ -150,4 +152,135 @@ public class AuthService
         user.LastVerificationEmailSentAt = null;
         user.EmailVerificationAttempts = 0;
     }
+public async Task RequestPasswordResetAsync(string email)
+{
+    email = email.Trim().ToLowerInvariant();
+
+    var user = await _context.Users
+        .FirstOrDefaultAsync(u => u.Email == email);
+
+    // Do not reveal whether an email is registered.
+    if (user == null || !user.IsEmailVerified)
+        return;
+
+    DateTime now = DateTime.UtcNow;
+
+    if (user.LastPasswordResetEmailSentAt.HasValue)
+    {
+        DateTime nextAllowed =
+            user.LastPasswordResetEmailSentAt.Value.Add(ResendCooldown);
+
+        if (nextAllowed > now)
+            return;
+    }
+
+    string code = GenerateVerificationCode();
+
+    user.PasswordResetCodeHash =
+        BCrypt.Net.BCrypt.HashPassword(code);
+
+    user.PasswordResetCodeExpiresAt = now.Add(CodeLifetime);
+    user.LastPasswordResetEmailSentAt = now;
+    user.PasswordResetAttempts = 0;
+
+    user.PasswordResetTokenHash = null;
+    user.PasswordResetTokenExpiresAt = null;
+
+    await _context.SaveChangesAsync();
+
+    await _emailService.SendPasswordResetCodeAsync(
+        user.Email,
+        user.Name,
+        code);
+}
+
+public async Task<string?> VerifyPasswordResetCodeAsync(
+    VerifyPasswordResetCodeRequest request)
+{
+    string email = request.Email.Trim().ToLowerInvariant();
+
+    var user = await _context.Users
+        .FirstOrDefaultAsync(u => u.Email == email);
+
+    if (user == null || !user.IsEmailVerified)
+        return null;
+
+    if (user.PasswordResetAttempts >= MaximumVerificationAttempts)
+        throw new InvalidOperationException(
+            "Too many incorrect attempts. Request a new reset code.");
+
+    if (user.PasswordResetCodeExpiresAt == null ||
+        user.PasswordResetCodeExpiresAt <= DateTime.UtcNow)
+    {
+        throw new InvalidOperationException(
+            "Password reset code expired. Request a new code.");
+    }
+
+    if (string.IsNullOrWhiteSpace(user.PasswordResetCodeHash) ||
+        !BCrypt.Net.BCrypt.Verify(
+            request.Code,
+            user.PasswordResetCodeHash))
+    {
+        user.PasswordResetAttempts++;
+        await _context.SaveChangesAsync();
+
+        int remaining =
+            MaximumVerificationAttempts - user.PasswordResetAttempts;
+
+        throw new InvalidOperationException(
+            $"Incorrect code. {remaining} attempt(s) remaining.");
+    }
+
+    // Generate an unpredictable, one-time reset token.
+    string resetToken =
+        Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+    user.PasswordResetTokenHash =
+        BCrypt.Net.BCrypt.HashPassword(resetToken);
+
+    user.PasswordResetTokenExpiresAt =
+        DateTime.UtcNow.Add(PasswordResetTokenLifetime);
+
+    // OTP cannot be reused after successful verification.
+    user.PasswordResetCodeHash = null;
+    user.PasswordResetCodeExpiresAt = null;
+    user.LastPasswordResetEmailSentAt = null;
+    user.PasswordResetAttempts = 0;
+
+    await _context.SaveChangesAsync();
+
+    return resetToken;
+}
+
+public async Task<bool> ResetPasswordAsync(
+    ResetPasswordRequest request)
+{
+    var users = await _context.Users
+        .Where(u => u.PasswordResetTokenHash != null &&
+                    u.PasswordResetTokenExpiresAt > DateTime.UtcNow)
+        .ToListAsync();
+
+    var user = users.FirstOrDefault(u =>
+        BCrypt.Net.BCrypt.Verify(
+            request.ResetToken,
+            u.PasswordResetTokenHash));
+
+    if (user == null)
+        return false;
+
+    user.PasswordHash =
+        BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+
+    // Invalidate the reset token and all reset-code state.
+    user.PasswordResetTokenHash = null;
+    user.PasswordResetTokenExpiresAt = null;
+    user.PasswordResetCodeHash = null;
+    user.PasswordResetCodeExpiresAt = null;
+    user.LastPasswordResetEmailSentAt = null;
+    user.PasswordResetAttempts = 0;
+
+    await _context.SaveChangesAsync();
+
+    return true;
+}
 }

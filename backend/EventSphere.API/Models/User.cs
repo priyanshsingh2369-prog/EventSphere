@@ -45,4 +45,19 @@ public class User
 
     [MaxLength(80)]
     public string? OrganisationType { get; set; }
+	// Password reset security fields
+[MaxLength(100)]
+public string? PasswordResetCodeHash { get; set; }
+
+public DateTime? PasswordResetCodeExpiresAt { get; set; }
+
+public DateTime? LastPasswordResetEmailSentAt { get; set; }
+
+public int PasswordResetAttempts { get; set; } = 0;
+
+[MaxLength(100)]
+public string? PasswordResetTokenHash { get; set; }
+
+public DateTime? PasswordResetTokenExpiresAt { get; set; }
+
 }
