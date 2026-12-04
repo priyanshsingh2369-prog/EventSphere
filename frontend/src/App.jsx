@@ -8,6 +8,7 @@ import {
 import VerifyEmail from "./pages/VerifyEmail";
 import { AuthProvider } from "./context/AuthContext";
 import { useAuth } from "./context/AuthContext";
+import ForgotPassword from "./pages/ForgotPassword";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -42,6 +43,7 @@ function AppRoutes() {
         <Routes>
             <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<Login />} />
+<Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/register" element={<Register />} />
 	    <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/unauthorized" element={<Unauthorized />} />

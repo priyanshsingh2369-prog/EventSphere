@@ -30,7 +30,6 @@ export function AuthProvider({ children }) {
         return userData;
     };
 
-    // Register a new Participant or Organiser.
     const register = async (registrationData) => {
         const response = await api.post(
             "/api/auth/register",
@@ -40,7 +39,6 @@ export function AuthProvider({ children }) {
         return response.data;
     };
 
-    // Verify the 6-digit email OTP.
     const verifyEmail = async (email, code) => {
         const response = await api.post(
             "/api/auth/verify-email",
@@ -50,11 +48,40 @@ export function AuthProvider({ children }) {
         return response.data;
     };
 
-    // Request another OTP.
     const resendVerificationCode = async (email) => {
         const response = await api.post(
             "/api/auth/resend-code",
             { email }
+        );
+
+        return response.data;
+    };
+
+    // Request a password-reset OTP.
+    const requestPasswordReset = async (email) => {
+        const response = await api.post(
+            "/api/auth/forgot-password",
+            { email }
+        );
+
+        return response.data;
+    };
+
+    // Verify the password-reset OTP.
+    const verifyPasswordResetCode = async (email, code) => {
+        const response = await api.post(
+            "/api/auth/verify-reset-code",
+            { email, code }
+        );
+
+        return response.data;
+    };
+
+    // Submit the reset token and new password.
+    const resetPassword = async (resetToken, newPassword) => {
+        const response = await api.post(
+            "/api/auth/reset-password",
+            { resetToken, newPassword }
         );
 
         return response.data;
@@ -74,6 +101,9 @@ export function AuthProvider({ children }) {
                 register,
                 verifyEmail,
                 resendVerificationCode,
+                requestPasswordReset,
+                verifyPasswordResetCode,
+                resetPassword,
                 logout,
                 isAuthenticated: !!user
             }}
