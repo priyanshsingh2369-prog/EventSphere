@@ -12,7 +12,6 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
         const savedUser = sessionStorage.getItem("user");
-
         return savedUser ? JSON.parse(savedUser) : null;
     });
 
@@ -24,21 +23,39 @@ export function AuthProvider({ children }) {
 
         const userData = response.data;
 
-        // Save the JWT and user information for this browser session.
         sessionStorage.setItem("token", userData.token);
         sessionStorage.setItem("user", JSON.stringify(userData));
 
         setUser(userData);
-
         return userData;
     };
 
-    const register = async (name, email, password) => {
-        const response = await api.post("/api/auth/register", {
-            name,
-            email,
-            password
-        });
+    // Register a new Participant or Organiser.
+    const register = async (registrationData) => {
+        const response = await api.post(
+            "/api/auth/register",
+            registrationData
+        );
+
+        return response.data;
+    };
+
+    // Verify the 6-digit email OTP.
+    const verifyEmail = async (email, code) => {
+        const response = await api.post(
+            "/api/auth/verify-email",
+            { email, code }
+        );
+
+        return response.data;
+    };
+
+    // Request another OTP.
+    const resendVerificationCode = async (email) => {
+        const response = await api.post(
+            "/api/auth/resend-code",
+            { email }
+        );
 
         return response.data;
     };
@@ -55,6 +72,8 @@ export function AuthProvider({ children }) {
                 user,
                 login,
                 register,
+                verifyEmail,
+                resendVerificationCode,
                 logout,
                 isAuthenticated: !!user
             }}

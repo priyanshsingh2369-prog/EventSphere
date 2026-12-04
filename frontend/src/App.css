@@ -58,3 +58,51 @@ button,input{font:inherit}
 .auth-footer{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:44px;color:#586b88;font-size:9px}
 @media(max-width:800px){.auth-page{padding:24px 16px}.auth-shell{max-width:520px;min-height:auto;grid-template-columns:1fr;border-radius:23px}.auth-showcase{display:none}.auth-panel{padding:32px 28px 24px}.mobile-brand{display:flex;margin-bottom:38px}.auth-heading{margin-bottom:27px}.auth-footer{padding-top:34px}}
 @media(max-width:420px){.auth-panel{padding:27px 21px 22px}.auth-heading h1{font-size:25px}.auth-footer{flex-direction:column;align-items:center;gap:6px}}
+
+.auth-select,
+.auth-otp-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    border: 1px solid rgba(130, 160, 200, 0.25);
+    border-radius: 12px;
+    background: #081321;
+    color: #ffffff;
+    font: inherit;
+    outline: none;
+}
+
+.auth-select:focus,
+.auth-otp-input:focus {
+    border-color: #438cf5;
+    box-shadow: 0 0 0 3px rgba(67, 140, 245, 0.12);
+}
+
+.auth-select option {
+    background: #081321;
+    color: white;
+}
+
+.auth-otp-input {
+    text-align: center;
+    letter-spacing: 8px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.auth-resend-button {
+    display: block;
+    margin: 18px auto;
+    border: none;
+    background: transparent;
+    color: #80b8ff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-resend-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
