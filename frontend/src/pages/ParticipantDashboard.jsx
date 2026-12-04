@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+import "../styles/DashboardTheme.css";
 
 function ParticipantDashboard() {
     const { user, logout } = useAuth();
@@ -73,7 +74,7 @@ function ParticipantDashboard() {
     }, []);
 
     return (
-        <div style={{ padding: "30px" }}>
+        <div className="dashboard-page participant-dashboard">
             <h1>Participant Dashboard</h1>
 
             <h2>Welcome, {user?.name || "Participant"}!</h2>

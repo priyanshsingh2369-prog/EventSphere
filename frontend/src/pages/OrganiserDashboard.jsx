@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+import "../styles/DashboardTheme.css";
 
 const emptyForm = {
     title: "",
@@ -168,7 +169,7 @@ function OrganiserDashboard() {
     };
 
     return (
-        <div style={{ padding: "30px" }}>
+        <div className="dashboard-page organiser-dashboard">
             <h1>Event Organiser Dashboard</h1>
 
             <h2>Welcome, {user?.name || "Organiser"}!</h2>

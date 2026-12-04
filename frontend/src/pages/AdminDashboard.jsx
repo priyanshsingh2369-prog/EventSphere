@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+import "../styles/DashboardTheme.css";
 
 function AdminDashboard() {
     const { user, logout } = useAuth();
@@ -332,14 +333,12 @@ const exportEventReports = () => {
 
     if (loading) {
         return (
-            <h2 style={{ padding: "30px" }}>
-                Loading Admin Dashboard...
-            </h2>
+            <div className="dashboard-page admin-dashboard"><h2 className="dashboard-loading">Loading Admin Dashboard...</h2></div>
         );
     }
 
     return (
-        <div style={{ padding: "30px" }}>
+        <div className="dashboard-page admin-dashboard">
 
             <h1>Super Admin Dashboard</h1>
 

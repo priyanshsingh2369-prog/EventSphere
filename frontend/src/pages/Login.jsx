@@ -1,98 +1,82 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { Mail, LockKeyhole, Eye, EyeOff, CalendarDays, ArrowRight, Sparkles } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 function Login() {
     const { login } = useAuth();
     const navigate = useNavigate();
-
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         setError("");
         setLoading(true);
-
         try {
             const user = await login(email, password);
-
-            // Redirect according to the role returned by the backend.
             switch (user.role) {
-                case "SUPER_ADMIN":
-                    navigate("/admin");
-                    break;
-
-                case "ORGANISER":
-                    navigate("/organiser");
-                    break;
-
-                case "PARTICIPANT":
-                    navigate("/participant");
-                    break;
-
-                default:
-                    setError("Unknown user role.");
+                case "SUPER_ADMIN": navigate("/admin"); break;
+                case "ORGANISER": navigate("/organiser"); break;
+                case "PARTICIPANT": navigate("/participant"); break;
+                default: setError("Unknown user role.");
             }
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                "Login failed. Please check your email and password."
-            );
+            setError(err.response?.data?.message || "Login failed. Please check your email and password.");
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="login-page">
-            <div className="login-card">
-                <h1>EventSphere</h1>
-                <p>Welcome back! Sign in to continue.</p>
-
-                {error && (
-                    <div className="error-message">
-                        {error}
+        <main className="auth-page">
+            <div className="auth-glow auth-glow-one" />
+            <div className="auth-glow auth-glow-two" />
+            <section className="auth-shell">
+                <aside className="auth-showcase">
+                    <div className="brand"><div className="brand-mark"><CalendarDays size={22} /></div><span>Event<span className="brand-accent">Sphere</span></span></div>
+                    <div className="showcase-copy">
+                        <div className="eyebrow"><Sparkles size={14} /> YOUR EVENTS, ONE PLACE</div>
+                        <h2>Make every<br /><span>moment</span> count.</h2>
+                        <p>Discover experiences, bring people together, and make event planning feel effortless.</p>
                     </div>
-                )}
-
-                <form onSubmit={handleSubmit}>
-                    <label>Email address</label>
-
-                    <input
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
-
-                    <label>Password</label>
-
-                    <input
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
-
-                    <button type="submit" disabled={loading}>
-                        {loading ? "Signing in..." : "Sign In"}
-                    </button>
-                </form>
-
-                <p className="register-link">
-                    Don't have an account?{" "}
-                    <Link to="/register">Register</Link>
-                </p>
-            </div>
-        </div>
+                    <div className="showcase-bottom">
+                        <div className="mini-stat"><span className="stat-dot" /><div><strong>One simple platform</strong><small>Plan · Connect · Experience</small></div></div>
+                        <span className="showcase-note">EVENT MANAGEMENT, REIMAGINED</span>
+                    </div>
+                    <div className="showcase-orbit orbit-one" /><div className="showcase-orbit orbit-two" />
+                </aside>
+                <section className="auth-panel">
+                    <div className="mobile-brand"><div className="brand-mark"><CalendarDays size={20} /></div><span>Event<span className="brand-accent">Sphere</span></span></div>
+                    <div className="auth-heading">
+                        <span className="auth-kicker">WELCOME BACK</span>
+                        <h1>Sign in to your account</h1>
+                        <p>Enter your details below to continue.</p>
+                    </div>
+                    {error && <div className="auth-alert" role="alert">{error}</div>}
+                    <form className="auth-form" onSubmit={handleSubmit}>
+                        <div className="field-group">
+                            <label htmlFor="login-email">Email address</label>
+                            <div className="input-wrap"><Mail size={18} /><input id="login-email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></div>
+                        </div>
+                        <div className="field-group">
+                            <label htmlFor="login-password">Password</label>
+                            <div className="input-wrap">
+                                <LockKeyhole size={18} />
+                                <input id="login-password" type={showPassword ? "text" : "password"} placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+                                <button className="password-toggle" type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                            </div>
+                        </div>
+                        <button className="auth-submit" type="submit" disabled={loading}><span>{loading ? "Signing in..." : "Sign in"}</span>{!loading && <ArrowRight size={18} />}</button>
+                    </form>
+                    <p className="auth-switch">Don't have an account? <Link to="/register">Create one <span>→</span></Link></p>
+                    <div className="auth-footer"><span>© {new Date().getFullYear()} EventSphere</span><span>Made for memorable experiences</span></div>
+                </section>
+            </section>
+        </main>
     );
 }
-
 export default Login;
